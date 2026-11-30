@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# 模型（体积大，不入库）
+models/*
+!models/README.md
+
+# 语料：法条是官方文件（《著作权法》第五条）、合同是市场监管总局示范文本、案例为公开典型案例，
+# 均可入库；四个 fetch_* 脚本可复现。如需精简可改为忽略并只保留 _meta.json / _access.json。
+# 当前规模约 2.6MB（法规 1.1MB + 案例 0.3MB + 合同 1.2MB + FAQ 16KB）
+# data/raw/**
+
+logs/
+*.log
+
+# 环境
+.env
+.env.*
+!.env.example
+config.local.ini
+config.ini
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# 系统
+Thumbs.db
+desktop.ini
+
+# 本机生成的评估报告（含绝对路径）
+/data/eval/stage_profile.json
+/data/eval/semantic_cache_report.json
+/data/eval/ragas_result.json
+/data/eval/ragas_result_expanded.json
+/data/eval/latency_report.json

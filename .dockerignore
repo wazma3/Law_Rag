@@ -1,0 +1,13 @@
+.venv
+models
+config.ini
+config.local.ini
+.env*
+# data/raw 不排除：语料约 1.1MB，镜像内需要它才能建库
+logs
+__pycache__
+*.pyc
+.idea
+.vscode
+.git
+docs

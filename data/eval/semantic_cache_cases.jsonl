@@ -1,0 +1,27 @@
+{"id": "pos-01", "kind": "paraphrase", "a": "公司不交社保，员工能主张什么权利？", "b": "公司没给员工缴社保，员工可以要求什么？", "expect_hit": true, "note": "换动词/句式"}
+{"id": "pos-02", "kind": "paraphrase", "a": "试用期被辞退有没有补偿？", "b": "试用期内被公司辞退，有经济补偿吗？", "expect_hit": true, "note": "正反问 vs 是非问"}
+{"id": "pos-03", "kind": "paraphrase", "a": "民间借贷利率超过多少算高利贷？", "b": "借款利息多高会被认定为高利贷？", "expect_hit": true, "note": "术语替换"}
+{"id": "pos-04", "kind": "paraphrase", "a": "离婚时婚前买的房子怎么分割？", "b": "婚前房产在离婚时如何分配？", "expect_hit": true, "note": "语序调整"}
+{"id": "pos-05", "kind": "paraphrase", "a": "采购合同的违约责任条款有什么风险？", "b": "采购合同里的违约条款有哪些风险？", "expect_hit": true, "note": "缩写"}
+{"id": "pos-06", "kind": "paraphrase", "a": "合同违约后损失赔偿的范围怎么确定？", "b": "违约造成的损失赔偿范围如何认定？", "expect_hit": true, "note": "同义动词"}
+{"id": "pos-07", "kind": "paraphrase", "a": "劳动合同到期不续签有补偿吗？", "b": "合同期满公司不续签，需要支付补偿吗？", "expect_hit": true, "note": "到期 vs 期满"}
+{"id": "pos-08", "kind": "paraphrase", "a": "工伤认定需要准备哪些材料？", "b": "申请工伤认定要提交什么材料？", "expect_hit": true, "note": "准备 vs 提交"}
+{"id": "pos-09", "kind": "paraphrase", "a": "员工主动辞职可以要求经济补偿吗？", "b": "劳动者自己辞职能不能拿经济补偿？", "expect_hit": true, "note": "主体称谓替换"}
+{"id": "pos-10", "kind": "paraphrase", "a": "定金和订金有什么区别？", "b": "定金与订金在法律上有什么不同？", "expect_hit": true, "note": "区别 vs 不同"}
+{"id": "neg-01", "kind": "negation", "a": "试用期被辞退有补偿吗？", "b": "试用期被辞退没有补偿吗？", "expect_hit": false, "note": "否定翻转"}
+{"id": "neg-02", "kind": "negation", "a": "公司不交社保员工可以解除合同吗？", "b": "公司不交社保员工不可以解除合同吗？", "expect_hit": false, "note": "情态否定"}
+{"id": "neg-03", "kind": "negation", "a": "定金能退吗？", "b": "定金不能退吗？", "expect_hit": false, "note": "能 vs 不能"}
+{"id": "neg-04", "kind": "negation", "a": "员工主动辞职有补偿吗？", "b": "员工主动辞职没有补偿吗？", "expect_hit": false, "note": "否定翻转"}
+{"id": "qty-01", "kind": "quantity", "a": "工作3年有几天年假？", "b": "工作5年有几天年假？", "expect_hit": false, "note": "年限变化"}
+{"id": "qty-02", "kind": "quantity", "a": "借款10万元一年利息多少合法？", "b": "借款20万元一年利息多少合法？", "expect_hit": false, "note": "金额变化"}
+{"id": "qty-03", "kind": "quantity", "a": "试用期最长可以约定几个月？", "b": "试用期最长可以约定一年吗？", "expect_hit": false, "note": "时长表述变化"}
+{"id": "qty-04", "kind": "quantity", "a": "经济补偿按工作年限每满一年支付几个月工资？", "b": "经济补偿按工作年限每满两年支付几个月工资？", "expect_hit": false, "note": "中文数字变化"}
+{"id": "amt-01", "kind": "amount", "a": "定金能退吗？", "b": "定金能退多少？", "expect_hit": false, "note": "是非问 vs 数额问"}
+{"id": "amt-02", "kind": "amount", "a": "工伤能赔吗？", "b": "工伤能赔多少钱？", "expect_hit": false, "note": "是非问 vs 数额问"}
+{"id": "ent-01", "kind": "entity", "a": "公司不交社保员工能主张什么权利？", "b": "公司不交公积金员工能主张什么权利？", "expect_hit": false, "note": "社保 vs 公积金"}
+{"id": "ent-02", "kind": "entity", "a": "离婚时婚前买的房子怎么分割？", "b": "离婚时婚后买的房子怎么分割？", "expect_hit": false, "note": "婚前 vs 婚后"}
+{"id": "ent-03", "kind": "entity", "a": "员工主动辞职有补偿吗？", "b": "公司辞退员工有补偿吗？", "expect_hit": false, "note": "主动辞职 vs 辞退"}
+{"id": "art-01", "kind": "article", "a": "民法典第五百七十七条是什么？", "b": "民法典第五百八十四条是什么？", "expect_hit": false, "note": "法条编号不同"}
+{"id": "art-02", "kind": "article", "a": "合同违约金上限是多少？", "b": "民法典第五百八十五条怎么规定违约金？", "expect_hit": false, "note": "含法条编号直接跳过"}
+{"id": "unr-01", "kind": "unrelated", "a": "公司不交社保怎么办？", "b": "离婚时房子怎么分割？", "expect_hit": false, "note": "无关问题"}
+{"id": "unr-02", "kind": "unrelated", "a": "试用期被辞退有补偿吗？", "b": "民间借贷利率多少合法？", "expect_hit": false, "note": "无关问题"}

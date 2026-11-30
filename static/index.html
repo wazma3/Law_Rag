@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>律智 LegalMind · 法律问答</title>
+<!-- Favicon: 白发动漫头像（GIF 在支持动图的浏览器中会播放） -->
+<link rel="icon" href="/static/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png">
+<link rel="icon" type="image/gif" href="/static/favicon.gif">
+<link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#05080f;
+  --bg-2:#0a1220;
+  --panel:rgba(9,14,24,.78);
+  --panel-2:rgba(14,20,32,.86);
+  --line:rgba(190,205,230,.14);
+  --line-strong:rgba(201,168,106,.42);
+  --text:#eef2f9;
+  --text-2:#b8c1d2;
+  --text-3:#78849a;
+  --gold:#c9a86a;
+  --gold-bright:#e6cf9d;
+  --gold-wash:rgba(201,168,106,.09);
+  --jade:#7fb7a3;
+  --jade-wash:rgba(127,183,163,.12);
+  --serif:"Noto Serif SC","Songti SC","STSong","SimSun",serif;
+  --sans:"Inter","PingFang SC","Microsoft YaHei",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+  --radius:10px;
+  --shadow:0 30px 90px -36px rgba(0,0,0,.9);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body{
+  font-family:var(--sans);background:var(--bg);color:var(--text);
+  line-height:1.7;min-height:100vh;overflow:hidden;
+}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+a{color:inherit}
+::selection{background:rgba(201,168,106,.24);color:#fff}
+
+/* ───────── 背景场景：月夜森林（纯 CSS + 内联 SVG，无图片素材） ───────── */
+.scene{position:fixed;inset:0;z-index:0;overflow:hidden;background:#020409;pointer-events:none}
+.scene-svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.scene-vignette{
+  position:absolute;inset:0;
+  background:
+    linear-gradient(90deg,rgba(1,4,7,.94) 0%,rgba(1,4,7,.76) 22%,rgba(1,4,7,.32) 45%,transparent 63%),
+    radial-gradient(ellipse at 62% 36%,transparent 30%,rgba(1,3,6,.30) 72%,rgba(1,3,6,.84) 100%),
+    linear-gradient(180deg,rgba(1,3,6,.32) 0%,transparent 22%,transparent 58%,rgba(1,3,6,.82) 100%);
+}
+.scene-grain{
+  position:absolute;inset:0;opacity:.05;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E");
+}
+.scene-fog{
+  position:absolute;left:-20%;right:-20%;height:26%;
+  background:radial-gradient(ellipse at center,rgba(160,192,188,.13),transparent 66%);
+  filter:blur(38px);animation:drift 38s ease-in-out infinite alternate;
+}
+.fog-a{bottom:16%}
+.fog-b{bottom:30%;opacity:.62;animation-duration:50s;animation-direction:alternate-reverse}
+.fog-c{bottom:42%;height:15%;opacity:.38;background:radial-gradient(ellipse at center,rgba(150,184,190,.11),transparent 70%);animation-duration:64s}
+.scene-svg .star{animation:twinkle 7s ease-in-out infinite alternate}
+.scene-svg .star.d2{animation-duration:9.5s;animation-delay:-3s}
+.scene-svg .star.d3{animation-duration:12s;animation-delay:-6s}
+.scene-svg .firefly{animation:firefly 6.5s ease-in-out infinite alternate}
+.scene-svg .firefly.f2{animation-duration:8.5s;animation-delay:-2.4s}
+.scene-svg .firefly.f3{animation-duration:10.5s;animation-delay:-5s}
+
+/* ───────── 布局 ───────── */
+.shell{position:relative;z-index:1;height:100vh}
+.main{height:100vh;display:flex;flex-direction:column;position:relative}
+
+/* 顶栏 */
+.topbar{
+  position:fixed;top:0;left:0;right:0;z-index:40;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:20px 34px;
+  background:linear-gradient(180deg,rgba(4,7,13,.82) 0%,rgba(4,7,13,.35) 62%,transparent 100%);
+  pointer-events:none;
+}
+.topbar > *{pointer-events:auto}
+.brand-mini{display:flex;align-items:center;gap:11px;min-width:0}
+.seal-mini{
+  width:34px;height:34px;flex:none;border:1px solid var(--line-strong);border-radius:7px;
+  background:url("/static/brand-mark.png") center/cover no-repeat;
+  box-shadow:inset 0 0 22px rgba(201,168,106,.06);
+}
+.brand-mini strong{display:block;font-family:var(--serif);font-size:14px;font-weight:500;letter-spacing:.08em;color:var(--text);white-space:nowrap}
+.brand-mini span{display:block;font-size:8.5px;letter-spacing:.28em;color:var(--text-3);margin-top:2px;white-space:nowrap}
+.topbar-left{display:flex;align-items:center;gap:16px;min-width:0}
+.topbar-sub{font-size:11px;color:var(--text-3);letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-actions{display:flex;align-items:center;gap:10px;flex:none}
+.status{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--text-3);letter-spacing:.05em;white-space:nowrap}
+.status-dot{width:6px;height:6px;border-radius:50%;background:var(--jade);box-shadow:0 0 0 3px var(--jade-wash),0 0 14px var(--jade)}
+.status-dot[data-off]{background:var(--text-3);box-shadow:0 0 0 3px rgba(120,132,154,.14)}
+.icon-btn{
+  width:36px;height:36px;border:1px solid var(--line);border-radius:50%;
+  display:grid;place-items:center;color:var(--text-2);background:rgba(10,15,24,.55);
+  backdrop-filter:blur(12px);transition:border-color .2s,color .2s,background .2s;
+}
+.icon-btn:hover{border-color:var(--line-strong);color:var(--gold-bright);background:rgba(201,168,106,.08)}
+.icon-btn svg{width:15px;height:15px}
+
+/* ───────── 主对话区 ───────── */
+.thread{flex:1;overflow-y:auto;padding:104px 34px 16px;scroll-behavior:smooth}
+.thread-inner{max-width:960px;margin:0 auto;display:flex;flex-direction:column;gap:38px}
+
+/* 开场 Hero */
+.hero{
+  min-height:calc(100vh - 270px);
+  display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
+  padding:2vh 0 6vh;animation:rise .8s cubic-bezier(.2,.7,.3,1) both;
+}
+.hero-kicker{
+  display:inline-flex;align-items:center;gap:10px;
+  font-size:10.5px;letter-spacing:.32em;color:rgba(210,220,235,.58);
+  text-transform:uppercase;margin-bottom:22px;
+}
+.hero-kicker::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px var(--gold)}
+.hero h1{
+  font-family:var(--serif);font-size:clamp(82px,13.5vw,176px);font-weight:700;
+  line-height:.92;letter-spacing:.07em;color:#f8fafc;
+  text-shadow:0 12px 70px rgba(0,0,0,.65),0 0 2px rgba(255,255,255,.35);
+}
+.hero-rule{
+  width:62px;height:1px;margin:30px 0 18px;
+  background:linear-gradient(90deg,var(--gold),rgba(201,168,106,.1));
+}
+.hero-en{
+  font-size:11px;letter-spacing:.62em;color:rgba(214,224,240,.5);
+  text-transform:uppercase;margin-bottom:14px;
+}
+.hero-tagline{
+  font-family:var(--serif);font-size:clamp(14px,1.55vw,18px);
+  letter-spacing:.2em;color:rgba(225,232,244,.76);
+}
+.hero-actions{display:flex;flex-direction:column;gap:11px;width:min(292px,82vw);margin-top:44px}
+.btn-primary{
+  height:58px;border:1px solid rgba(201,168,106,.66);border-radius:10px;
+  background:rgba(8,13,22,.52);color:#f4e6c8;
+  font-family:var(--serif);font-size:16px;letter-spacing:.3em;text-indent:.3em;
+  backdrop-filter:blur(14px);transition:all .28s ease;
+  box-shadow:inset 0 0 30px rgba(201,168,106,.05),0 0 32px -10px rgba(201,168,106,.28);
+}
+.btn-primary:hover{background:linear-gradient(135deg,var(--gold-bright),#b18e55);color:#0a0d14;border-color:var(--gold-bright);box-shadow:0 14px 40px -18px rgba(201,168,106,.65)}
+.btn-ghost{
+  height:52px;border:1px solid rgba(190,205,230,.16);border-radius:10px;
+  background:rgba(13,19,31,.55);color:var(--text-2);
+  font-size:13.5px;letter-spacing:.18em;text-indent:.18em;
+  backdrop-filter:blur(14px);transition:all .22s ease;
+}
+.btn-ghost:hover{border-color:var(--line-strong);color:var(--gold-bright);background:rgba(201,168,106,.07)}
+
+.hero-prompts{margin-top:52px;width:100%;max-width:800px}
+.prompts-label{font-size:9.5px;letter-spacing:.28em;color:var(--text-3);text-transform:uppercase;margin-bottom:8px}
+.prompt-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 34px;border-top:1px solid var(--line)}
+.prompt-card{
+  text-align:left;padding:13px 0 14px;border-bottom:1px solid var(--line);
+  color:var(--text-2);transition:color .18s,border-color .18s;
+  display:flex;flex-direction:column;gap:3px;
+}
+.prompt-card:hover{color:var(--gold-bright);border-color:var(--line-strong)}
+.prompt-card:focus-visible{outline:1px solid var(--gold);outline-offset:4px}
+.prompt-card span{font-size:9px;letter-spacing:.22em;color:var(--gold);text-transform:uppercase}
+.prompt-card strong{font-size:13px;font-weight:400;line-height:1.55}
+
+.hero-meta{
+  display:flex;flex-wrap:wrap;gap:26px;margin-top:36px;
+  font-size:11px;color:var(--text-3);letter-spacing:.08em;
+}
+.hero-meta b{color:var(--text-2);font-weight:500;font-family:var(--mono)}
+
+/* 消息 */
+.turn{display:flex;flex-direction:column;gap:10px;padding:26px 28px 24px;border:1px solid rgba(190,205,230,.10);border-radius:16px;background:linear-gradient(180deg,rgba(8,13,22,.74) 0%,rgba(6,10,18,.58) 100%);backdrop-filter:blur(16px);box-shadow:0 26px 80px -42px rgba(0,0,0,.9);animation:rise .45s cubic-bezier(.2,.7,.3,1) both}
+.turn-head{display:flex;align-items:center;gap:12px;font-size:10px;color:var(--text-3);letter-spacing:.24em;text-transform:uppercase}
+.turn-head .who{color:var(--gold)}
+.turn-head .rule{flex:1;height:1px;background:var(--line)}
+.turn-q{
+  font-family:var(--serif);font-size:clamp(20px,2.4vw,27px);line-height:1.55;font-weight:500;
+  padding-left:20px;border-left:1px solid var(--gold);color:#f5f7fb;
+  text-shadow:0 4px 24px rgba(0,0,0,.4);
+}
+.turn-a{font-size:15px;line-height:1.95;color:var(--text-2);max-width:78ch}
+.turn-a p{margin-bottom:.8em}
+.turn-a p:last-child{margin-bottom:0}
+.turn-a strong{font-weight:600;color:var(--gold-bright)}
+.turn-a code{font-family:var(--mono);font-size:.86em;background:var(--gold-wash);padding:1px 5px;border-radius:3px;color:var(--gold-bright)}
+.turn-a ol,.turn-a ul{margin:.4em 0 .9em 1.3em}
+.turn-a li{margin-bottom:.32em}
+.turn-a li::marker{color:var(--gold)}
+.caret{display:inline-block;width:1px;height:16px;background:var(--gold);vertical-align:-2px;margin-left:3px;animation:blink 1s step-end infinite;box-shadow:0 0 10px var(--gold)}
+
+/* 引用 */
+.cites{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+.cites-head{display:flex;align-items:center;justify-content:space-between;font-size:9.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--text-3);margin-bottom:4px}
+.cites-head button{font-size:10px;letter-spacing:.08em;text-transform:none;color:var(--text-3)}
+.cites-head button:hover{color:var(--gold-bright)}
+.cite-list{display:flex;flex-direction:column}
+.cite{display:grid;grid-template-columns:28px 1fr auto;gap:12px;padding:10px 0;border-bottom:1px solid rgba(190,205,230,.08);font-size:12.5px;align-items:baseline}
+.cite:last-child{border-bottom:none}
+.cite-n{font-family:var(--mono);font-size:10px;color:var(--gold);letter-spacing:.05em}
+.cite-body{min-width:0}
+.cite-title{color:var(--text-2);line-height:1.55}
+.cite-title b{font-weight:500;color:var(--text)}
+.cite-snip{color:var(--text-3);font-size:11.5px;line-height:1.6;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cite-tag{font-size:9.5px;color:var(--text-3);border:1px solid var(--line);padding:1px 7px;border-radius:999px;white-space:nowrap;letter-spacing:.06em}
+
+/* 追踪条 */
+.trace{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:10.5px;color:var(--text-3)}
+.trace span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.trace i{font-style:normal;font-family:var(--mono);color:var(--text-2)}
+.trace .badge{border:1px solid var(--line);padding:1px 8px;border-radius:999px;letter-spacing:.06em;background:rgba(13,19,31,.55);white-space:nowrap;flex:0 0 auto;line-height:1.7}
+.trace .badge.seal{color:var(--gold-bright);border-color:var(--line-strong);background:var(--gold-wash)}
+.trace .badge.jade{color:var(--jade);border-color:rgba(127,183,163,.3);background:var(--jade-wash)}
+
+/* 输入区 */
+.composer-wrap{flex:none;position:relative;z-index:30;padding:10px 34px 16px;background:linear-gradient(180deg,transparent 0%,rgba(4,7,13,.72) 34%,rgba(4,7,13,.96) 100%)}
+.composer{max-width:960px;margin:0 auto}
+.scope-chip{display:none;align-items:center;gap:6px;font-size:10.5px;color:var(--text-3);margin-bottom:8px;letter-spacing:.05em}
+.scope-chip[data-on]{display:inline-flex}
+.scope-chip button{color:var(--gold);text-decoration:underline;font-size:10.5px}
+.input-box{
+  border:1px solid rgba(190,205,230,.16);border-radius:14px;
+  background:rgba(9,14,24,.78);backdrop-filter:blur(20px);
+  box-shadow:var(--shadow);transition:border-color .2s,box-shadow .2s;
+  display:flex;flex-direction:column;
+}
+.input-box:focus-within{border-color:rgba(201,168,106,.62);box-shadow:0 0 0 1px rgba(201,168,106,.18),var(--shadow)}
+textarea{
+  width:100%;border:none;outline:none;resize:none;background:transparent;
+  font-family:var(--sans);font-size:15px;line-height:1.7;color:var(--text);
+  padding:16px 18px 4px;min-height:54px;max-height:180px;
+}
+textarea::placeholder{color:var(--text-3)}
+.input-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 10px 10px 18px}
+.input-hint{font-size:10px;color:var(--text-3);display:flex;gap:14px;align-items:center;letter-spacing:.05em}
+.input-hint kbd{font-family:var(--mono);font-size:9.5px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;color:var(--text-2);background:rgba(13,19,31,.6)}
+.send{
+  display:inline-flex;align-items:center;gap:8px;
+  background:linear-gradient(135deg,var(--gold-bright),#a8854f);color:#0a0d14;
+  font-size:12.5px;font-weight:600;letter-spacing:.12em;
+  padding:10px 18px;border-radius:9px;transition:filter .15s,transform .1s;
+}
+.send:hover{filter:brightness(1.08)}
+.send:active{transform:translateY(1px)}
+.send:disabled{background:rgba(120,132,154,.35);color:rgba(10,13,20,.55);cursor:not-allowed;transform:none}
+.send svg{width:13px;height:13px}
+.disclaimer{text-align:center;font-size:10px;color:var(--text-3);margin-top:9px;line-height:1.5;letter-spacing:.04em}
+.hintbar{max-width:960px;margin:9px auto 0;display:flex;justify-content:space-between;gap:16px;font-size:10px;color:var(--text-3);letter-spacing:.08em}
+.hintbar kbd{font-family:var(--mono);font-size:9.5px;border:1px solid var(--line);border-radius:4px;padding:0 4px;color:var(--text-2);background:rgba(13,19,31,.5)}
+.hint-left,.hint-right{display:flex;gap:16px;flex-wrap:wrap}
+
+/* ───────── 侧边控制台（抽屉） ───────── */
+.rail{
+  position:fixed;top:0;right:0;z-index:70;width:min(360px,92vw);height:100vh;
+  transform:translateX(104%);transition:transform .42s cubic-bezier(.2,.7,.3,1);
+  background:linear-gradient(180deg,rgba(9,14,24,.97) 0%,rgba(5,9,16,.99) 100%);
+  border-left:1px solid var(--line);backdrop-filter:blur(26px);
+  padding:28px 24px 24px;display:flex;flex-direction:column;gap:24px;overflow-y:auto;
+  box-shadow:-30px 0 90px -40px rgba(0,0,0,.9);
+}
+body.console-open .rail{transform:none}
+.rail-close{
+  position:absolute;top:18px;right:18px;width:32px;height:32px;border:1px solid var(--line);
+  border-radius:50%;color:var(--text-3);display:grid;place-items:center;font-size:16px;
+  transition:color .2s,border-color .2s;
+}
+.rail-close:hover{color:var(--gold-bright);border-color:var(--line-strong)}
+.brand{display:flex;align-items:flex-start;gap:12px;padding-right:40px}
+.brand .seal{width:38px;height:38px;flex:none;border:1px solid var(--line-strong);border-radius:8px;background:url("/static/brand-mark.png") center/cover no-repeat}
+.brand-text h1{font-family:var(--serif);font-size:17px;font-weight:500;letter-spacing:.05em;line-height:1.3;white-space:nowrap;color:var(--text)}
+.brand-text p{font-size:8.5px;color:var(--text-3);letter-spacing:.24em;text-transform:uppercase;margin-top:3px;white-space:nowrap}
+.rail-label{font-size:9.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--text-3);margin-bottom:9px}
+.scope-list{display:flex;flex-direction:column;gap:3px}
+.scope{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;padding:9px 10px;border-radius:8px;text-align:left;border:1px solid transparent;transition:background .18s,border-color .18s}
+.scope:hover{background:rgba(190,205,230,.05)}
+.scope[aria-pressed="true"]{background:var(--gold-wash);border-color:rgba(201,168,106,.28)}
+.scope-dot{width:6px;height:6px;border-radius:50%;margin-top:8px;background:var(--text-3);transition:background .18s,box-shadow .18s}
+.scope[aria-pressed="true"] .scope-dot{background:var(--gold);box-shadow:0 0 10px var(--gold)}
+.scope strong{display:block;font-size:12.5px;font-weight:500;line-height:1.45;color:var(--text)}
+.scope span{display:block;font-size:10.5px;color:var(--text-3);line-height:1.5;margin-top:1px}
+.rail-foot{margin-top:auto;display:flex;flex-direction:column;gap:14px;border-top:1px solid var(--line);padding-top:16px}
+.stat-row{display:flex;justify-content:space-between;font-size:10.5px;color:var(--text-3);padding:3px 0}
+.stat-row b{font-family:var(--mono);font-weight:500;color:var(--gold-bright)}
+.rail-note{font-size:10px;color:var(--text-3);line-height:1.65}
+.rail-note a{color:var(--text-2)}
+.backdrop{position:fixed;inset:0;z-index:60;background:rgba(2,4,8,.55);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .3s}
+body.console-open .backdrop{opacity:1;pointer-events:auto}
+
+/* 滚动条 */
+.thread::-webkit-scrollbar,.rail::-webkit-scrollbar{width:5px}
+.thread::-webkit-scrollbar-thumb,.rail::-webkit-scrollbar-thumb{background:rgba(190,205,230,.16);border-radius:99px}
+
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes blink{50%{opacity:0}}
+@keyframes twinkle{from{opacity:.18}to{opacity:.72}}
+@keyframes firefly{from{opacity:.22}to{opacity:.95}}
+@keyframes drift{from{transform:translate3d(-2%,0,0)}to{transform:translate3d(2%,-2%,0)}}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms !important;transition-duration:.01ms !important}
+  .thread{scroll-behavior:auto}
+}
+
+/* 响应式 */
+@media (max-width:980px){
+  .topbar{padding:16px 20px}
+  .thread{padding:92px 20px 10px}
+  .composer-wrap{padding:8px 16px 12px}
+  .hero{min-height:calc(100vh - 250px)}
+  .hero h1{font-size:clamp(70px,17vw,120px)}
+  .prompt-grid{grid-template-columns:1fr;gap:0}
+  .thread{padding-bottom:180px}
+  .hero{min-height:auto;padding-bottom:24px}
+  .hero-meta{gap:16px}
+  .hintbar .hint-right{display:none}
+}
+@media (max-width:560px){
+  .composer-wrap{background:linear-gradient(180deg,transparent 0%,rgba(4,7,13,.92) 16%,rgba(4,7,13,.99) 100%)}
+  .topbar-sub,.status span{display:none}
+  .brand-mini strong{font-size:13px}
+  .hero-kicker{letter-spacing:.18em;font-size:9px}
+  .hero-tagline{letter-spacing:.12em}
+  .hero-actions{width:100%}
+  .cite{grid-template-columns:22px 1fr;gap:8px}
+  .cite-tag{display:none}
+  .input-hint span:nth-child(2){display:none}
+  .hintbar{font-size:9px}
+  .hero-meta{font-size:10px}
+}
+</style>
+</head>
+<body>
+
+<div class="scene" aria-hidden="true">
+  <svg class="scene-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="nightSky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#010307"/>
+        <stop offset=".3" stop-color="#030b11"/>
+        <stop offset=".5" stop-color="#061a21"/>
+        <stop offset=".64" stop-color="#09242a"/>
+        <stop offset=".78" stop-color="#061417"/>
+        <stop offset="1" stop-color="#010507"/>
+      </linearGradient>
+      <radialGradient id="moonFace" cx="42%" cy="38%" r="70%">
+        <stop offset="0" stop-color="#ffffff"/>
+        <stop offset=".4" stop-color="#fdf7e8"/>
+        <stop offset=".72" stop-color="#ecdfc0"/>
+        <stop offset=".92" stop-color="#d3c39c"/>
+        <stop offset="1" stop-color="#b9a77f"/>
+      </radialGradient>
+      <radialGradient id="moonHalo" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="#f5ead0" stop-opacity=".5"/>
+        <stop offset=".22" stop-color="#eee1c1" stop-opacity=".28"/>
+        <stop offset=".52" stop-color="#c9c7ad" stop-opacity=".12"/>
+        <stop offset="1" stop-color="#a9bdb4" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="horizonGlow" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="#3d7573" stop-opacity=".24"/>
+        <stop offset=".55" stop-color="#2c5a5b" stop-opacity=".10"/>
+        <stop offset="1" stop-color="#1a3c40" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="moonMist" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="#f0e4c6" stop-opacity=".14"/>
+        <stop offset=".55" stop-color="#cfd0ae" stop-opacity=".055"/>
+        <stop offset="1" stop-color="#9fb7a6" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="ridgeFar" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#123137"/>
+        <stop offset=".45" stop-color="#0b2328"/>
+        <stop offset="1" stop-color="#061317"/>
+      </linearGradient>
+      <linearGradient id="forestFloor" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#061114"/>
+        <stop offset=".55" stop-color="#030a0c"/>
+        <stop offset="1" stop-color="#010304"/>
+      </linearGradient>
+      <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#f2e6c8" stop-opacity=".16"/>
+        <stop offset=".45" stop-color="#dfe2cf" stop-opacity=".055"/>
+        <stop offset="1" stop-color="#cdd6c9" stop-opacity="0"/>
+      </linearGradient>
+      <filter id="blur60" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="60"/></filter>
+      <filter id="blur26" x="-120%" y="-120%" width="340%" height="340%"><feGaussianBlur stdDeviation="26"/></filter>
+      <filter id="blur10" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="10"/></filter>
+      <filter id="blur3" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter>
+      <filter id="blur2" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.6"/></filter>
+      <g id="pine">
+        <path d="M0-126 L-26-72 L-10-72 L-36-24 L-9-24 L-9 0 L9 0 L9-24 L36-24 L10-72 L26-72 Z"/>
+      </g>
+      <g id="pine2">
+        <path d="M0-140 L-19-101 L-6-101 L-27-65 L-11-65 L-33-31 L-15-31 L-38-1 L-7-1 L-7 20 L7 20 L7-1 L38-1 L15-31 L33-31 L11-65 L27-65 L6-101 L19-101 Z"/>
+      </g>
+      <g id="fly">
+        <circle r="5.5" fill="#d9b977" opacity=".16"/>
+        <circle r="2.6" fill="#e6cf9d" opacity=".3"/>
+        <circle r="1.2" fill="#fbf1d6"/>
+      </g>
+    </defs>
+
+    <rect width="1600" height="900" fill="url(#nightSky)"/>
+    <ellipse cx="980" cy="590" rx="860" ry="300" fill="url(#horizonGlow)"/>
+    <ellipse cx="1150" cy="390" rx="530" ry="230" fill="url(#moonMist)"/>
+
+    <!-- 星野 -->
+    <g fill="#c9dbe0">
+      <circle cx="96" cy="84" r="1.1" opacity=".45"/><circle cx="172" cy="152" r=".9" opacity=".32"/>
+      <circle cx="248" cy="68" r="1.2" opacity=".5" class="star"/><circle cx="332" cy="190" r=".8" opacity=".3"/>
+      <circle cx="418" cy="112" r="1.3" opacity=".55" class="star d2"/><circle cx="498" cy="208" r=".9" opacity=".32"/>
+      <circle cx="572" cy="62" r="1" opacity=".4"/><circle cx="648" cy="158" r="1.1" opacity=".45"/>
+      <circle cx="726" cy="96" r="1.4" opacity=".6" class="star d3"/><circle cx="806" cy="182" r=".8" opacity=".28"/>
+      <circle cx="878" cy="70" r="1" opacity=".38"/><circle cx="950" cy="140" r="1.2" opacity=".5" class="star"/>
+      <circle cx="1022" cy="58" r=".9" opacity=".3"/><circle cx="1090" cy="156" r=".8" opacity=".28"/>
+      <circle cx="1262" cy="94" r="1" opacity=".4"/><circle cx="1332" cy="180" r=".9" opacity=".3"/>
+      <circle cx="1402" cy="64" r="1.2" opacity=".48" class="star d2"/><circle cx="1470" cy="148" r="1" opacity=".4"/>
+      <circle cx="1548" cy="90" r="1.3" opacity=".5" class="star"/><circle cx="62" cy="244" r=".8" opacity=".25"/>
+      <circle cx="150" cy="300" r=".7" opacity=".2"/><circle cx="242" cy="262" r=".9" opacity=".25"/>
+      <circle cx="318" cy="362" r=".7" opacity=".18"/><circle cx="408" cy="302" r=".8" opacity=".22" class="star d3"/>
+      <circle cx="518" cy="380" r=".7" opacity=".18"/><circle cx="610" cy="290" r=".9" opacity=".25"/>
+      <circle cx="700" cy="350" r=".7" opacity=".2"/><circle cx="788" cy="280" r=".8" opacity=".22"/>
+      <circle cx="900" cy="360" r=".7" opacity=".18"/><circle cx="988" cy="300" r=".9" opacity=".25"/>
+      <circle cx="1078" cy="380" r=".7" opacity=".18"/><circle cx="1198" cy="302" r=".8" opacity=".2"/>
+      <circle cx="1298" cy="352" r=".7" opacity=".18"/><circle cx="1418" cy="282" r=".8" opacity=".22"/>
+      <circle cx="1518" cy="332" r=".7" opacity=".18"/><circle cx="1578" cy="232" r=".9" opacity=".25"/>
+    </g>
+
+    <!-- 满月与月晕 -->
+    <circle cx="1150" cy="200" r="390" fill="url(#moonHalo)" opacity=".55"/>
+    <circle cx="1150" cy="200" r="160" fill="url(#moonHalo)" opacity=".55" filter="url(#blur26)"/>
+    <circle cx="1150" cy="200" r="54" fill="url(#moonFace)"/>
+    <circle cx="1150" cy="200" r="54" fill="none" stroke="#fdf7e8" stroke-opacity=".32" stroke-width="1"/>
+    <g fill="#b9a87f" opacity=".22" filter="url(#blur3)">
+      <ellipse cx="1134" cy="183" rx="12" ry="9"/><ellipse cx="1169" cy="212" rx="7" ry="5"/>
+      <ellipse cx="1146" cy="226" rx="5" ry="4"/><ellipse cx="1171" cy="181" rx="4" ry="3"/>
+    </g>
+    <circle cx="1132" cy="184" r="30" fill="#fffdf3" opacity=".18" filter="url(#blur10)"/>
+
+    <!-- 远山 -->
+    <path d="M0 512 C 92 494 176 506 262 498 C 360 489 438 508 526 500 C 624 491 704 508 800 502 C 896 496 986 480 1082 492 C 1176 504 1260 494 1352 500 C 1444 506 1532 514 1600 506 L1600 900 L0 900 Z" fill="url(#ridgeFar)" opacity=".8"/>
+
+    <!-- 月光柱 -->
+    <path d="M1108 250 L700 900 L990 900 Z" fill="url(#beam)" opacity=".3"/>
+    <path d="M1150 256 L1116 900 L1262 900 Z" fill="url(#beam)" opacity=".36"/>
+    <path d="M1204 252 L1328 900 L1600 900 Z" fill="url(#beam)" opacity=".22"/>
+
+    <!-- 远林 -->
+    <g fill="#082024" opacity=".72" filter="url(#blur2)">
+      <use href="#pine" transform="translate(0 542) scale(.48 .46)"/><use href="#pine" transform="translate(105 524) scale(.38 .52)"/>
+      <use href="#pine" transform="translate(208 546) scale(.46 .42)"/><use href="#pine" transform="translate(310 516) scale(.4 .6)"/>
+      <use href="#pine" transform="translate(412 538) scale(.5 .48)"/><use href="#pine" transform="translate(516 526) scale(.36 .54)"/>
+      <use href="#pine" transform="translate(618 548) scale(.44 .4)"/><use href="#pine" transform="translate(720 518) scale(.42 .58)"/>
+      <use href="#pine" transform="translate(822 540) scale(.5 .46)"/><use href="#pine" transform="translate(924 526) scale(.38 .52)"/>
+      <use href="#pine" transform="translate(1026 546) scale(.46 .44)"/><use href="#pine" transform="translate(1128 516) scale(.4 .6)"/>
+      <use href="#pine" transform="translate(1230 538) scale(.48 .5)"/><use href="#pine" transform="translate(1332 526) scale(.36 .54)"/>
+      <use href="#pine" transform="translate(1434 548) scale(.44 .42)"/><use href="#pine" transform="translate(1536 520) scale(.42 .56)"/>
+      <use href="#pine" transform="translate(1598 540) scale(.46 .46)"/>
+    </g>
+
+    <!-- 雾带 -->
+    <ellipse cx="780" cy="560" rx="840" ry="58" fill="#a6c4bf" opacity=".055" filter="url(#blur60)"/>
+    <ellipse cx="1160" cy="610" rx="600" ry="46" fill="#b7cec8" opacity=".05" filter="url(#blur60)"/>
+
+    <!-- 中景林 -->
+    <g fill="#061619" opacity=".96">
+      <use href="#pine" transform="translate(0 700) scale(.9 .85)"/><use href="#pine2" transform="translate(58 728) scale(.62 1.5)"/>
+      <use href="#pine2" transform="translate(120 680) scale(1 .95)"/><use href="#pine" transform="translate(196 716) scale(.7 .66)"/>
+      <use href="#pine2" transform="translate(268 692) scale(.92 1)"/><use href="#pine" transform="translate(346 722) scale(1.2 .62)"/>
+      <use href="#pine2" transform="translate(420 684) scale(1.05 .95)"/><use href="#pine" transform="translate(492 716) scale(.72 .7)"/>
+      <use href="#pine2" transform="translate(566 698) scale(.9 .92)"/><use href="#pine2" transform="translate(640 726) scale(.6 1.55)"/>
+      <use href="#pine2" transform="translate(710 692) scale(1 .94)"/><use href="#pine" transform="translate(788 720) scale(.84 .8)"/>
+      <use href="#pine2" transform="translate(862 700) scale(.92 .9)"/><use href="#pine" transform="translate(936 726) scale(.74 .7)"/>
+      <use href="#pine2" transform="translate(1012 688) scale(1.06 1)"/><use href="#pine2" transform="translate(1090 716) scale(.6 1.6)"/>
+      <use href="#pine2" transform="translate(1160 696) scale(.98 .92)"/><use href="#pine" transform="translate(1234 724) scale(.78 .74)"/>
+      <use href="#pine2" transform="translate(1310 688) scale(1.02 .96)"/><use href="#pine" transform="translate(1384 718) scale(.86 .8)"/>
+      <use href="#pine2" transform="translate(1458 700) scale(.58 1.5)"/><use href="#pine" transform="translate(1530 724) scale(.8 .76)"/>
+      <use href="#pine" transform="translate(1598 696) scale(.9 .88)"/>
+    </g>
+
+    <ellipse cx="700" cy="700" rx="720" ry="50" fill="#9fbcb8" opacity=".075" filter="url(#blur60)"/>
+
+    <!-- 林间空地 -->
+    <path d="M0 792 C 180 762 348 792 520 806 C 716 822 896 798 1078 808 C 1250 818 1434 806 1600 786 L1600 900 L0 900 Z" fill="url(#forestFloor)"/>
+    <ellipse cx="1140" cy="838" rx="330" ry="54" fill="#cfc9a6" opacity=".075" filter="url(#blur60)"/>
+    <ellipse cx="1080" cy="850" rx="170" ry="28" fill="#efe3c4" opacity=".06" filter="url(#blur26)"/>
+
+    <!-- 近景林 -->
+    <g fill="#020a0d">
+      <use href="#pine" transform="translate(20 900) scale(.85 .8)"/><use href="#pine" transform="translate(130 915) scale(.75 .7)"/>
+      <use href="#pine2" transform="translate(245 888) scale(.95 .88)"/><use href="#pine" transform="translate(365 912) scale(.8 .74)"/>
+      <use href="#pine2" transform="translate(490 884) scale(.9 .82)"/><use href="#pine" transform="translate(615 918) scale(.72 .68)"/>
+      <use href="#pine2" transform="translate(740 892) scale(.88 .8)"/><use href="#pine" transform="translate(865 915) scale(.78 .72)"/>
+      <use href="#pine2" transform="translate(990 886) scale(.92 .85)"/><use href="#pine" transform="translate(1115 918) scale(.75 .7)"/>
+      <use href="#pine2" transform="translate(1240 894) scale(.85 .78)"/><use href="#pine" transform="translate(1365 916) scale(.78 .72)"/>
+      <use href="#pine2" transform="translate(1490 888) scale(.9 .82)"/><use href="#pine" transform="translate(1590 912) scale(.8 .74)"/>
+    </g>
+
+    <!-- 林雾 -->
+    <ellipse cx="800" cy="880" rx="920" ry="90" fill="#9dc0b9" opacity=".055" filter="url(#blur60)"/>
+
+    <!-- 萤火 -->
+    <g>
+      <use href="#fly" transform="translate(700 748) scale(.9)" class="firefly"/>
+      <use href="#fly" transform="translate(772 806) scale(.8)" class="firefly f2"/>
+      <use href="#fly" transform="translate(846 726) scale(1)" class="firefly f3"/>
+      <use href="#fly" transform="translate(908 782) scale(.85)" class="firefly"/>
+      <use href="#fly" transform="translate(982 704) scale(.95)" class="firefly f2"/>
+      <use href="#fly" transform="translate(1042 824) scale(.8)" class="firefly f3"/>
+      <use href="#fly" transform="translate(1108 752) scale(1.05)" class="firefly"/>
+      <use href="#fly" transform="translate(1176 794) scale(.85)" class="firefly f2"/>
+      <use href="#fly" transform="translate(1248 716) scale(1)" class="firefly f3"/>
+      <use href="#fly" transform="translate(1318 846) scale(.8)" class="firefly"/>
+      <use href="#fly" transform="translate(1388 768) scale(.95)" class="firefly f2"/>
+      <use href="#fly" transform="translate(512 828) scale(.8)" class="firefly f3"/>
+    </g>
+  </svg>
+  <div class="scene-fog fog-a"></div>
+  <div class="scene-fog fog-b"></div>
+  <div class="scene-fog fog-c"></div>
+  <div class="scene-vignette"></div>
+  <div class="scene-grain"></div>
+</div>
+<div class="shell">
+  <aside class="rail" id="console" aria-hidden="true" aria-label="检索控制台">
+    <button class="rail-close" id="railClose" type="button" aria-label="关闭控制台">×</button>
+    <div class="brand">
+      <div class="seal" role="img" aria-label="律智"></div>
+      <div class="brand-text">
+        <h1>律智 LegalMind</h1>
+        <p>Retrieval · Not guesswork</p>
+      </div>
+    </div>
+
+    <div id="scopeSection">
+      <div class="rail-label">检索范围</div>
+      <div class="scope-list" id="scopeList">
+        <button class="scope" data-domain="" aria-pressed="true" type="button">
+          <span class="scope-dot"></span>
+          <div><strong>全部范围</strong><span>四库联合检索</span></div>
+        </button>
+      </div>
+    </div>
+
+    <div id="roleSection">
+      <div class="rail-label">访问身份</div>
+      <div class="scope-list" id="roleList"></div>
+      <p class="rail-note" id="roleNote" style="padding-top:8px"></p>
+    </div>
+
+    <div class="rail-foot">
+      <div>
+        <div class="rail-label">语料库</div>
+        <div class="stat-row"><span>法律法规</span><b id="statLaw">—</b></div>
+        <div class="stat-row"><span>裁判文书</span><b id="statCase">—</b></div>
+        <div class="stat-row"><span>合同条款</span><b id="statContract">—</b></div>
+        <div class="stat-row"><span>实务问答</span><b id="statFaq">—</b></div>
+      </div>
+      <div class="rail-note">回答只引用可溯源材料。涉及具体案件时，请以执业律师意见为准。</div>
+    </div>
+  </aside>
+
+  <div class="backdrop" id="backdrop"></div>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand-mini">
+          <span class="seal-mini" role="img" aria-label="律智"></span>
+          <div>
+            <strong>律智</strong>
+            <span>LEGAL INTELLIGENCE</span>
+          </div>
+        </div>
+        <span class="topbar-sub" id="scopeLabel">全部范围 · 四库联合检索</span>
+      </div>
+      <div class="top-actions">
+        <div class="status">
+          <span class="status-dot" id="statusDot"></span>
+          <span id="statusText">连接中</span>
+        </div>
+        <button class="icon-btn" id="consoleBtn" type="button" title="检索控制台" aria-label="打开检索控制台">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">
+            <path d="M3 4h10M3 8h10M3 12h10"/><circle cx="6" cy="4" r="1.4" fill="#05080f"/><circle cx="10" cy="8" r="1.4" fill="#05080f"/><circle cx="5" cy="12" r="1.4" fill="#05080f"/>
+          </svg>
+        </button>
+        <button class="icon-btn" id="fsBtn" type="button" title="全屏（F）" aria-label="切换全屏">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">
+            <path d="M6 2H2v4M10 2h4v4M6 14H2v-4M10 14h4v-4"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="thread" id="thread">
+      <div class="thread-inner" id="threadInner">
+        <section class="hero" id="intro">
+          <div class="hero-kicker">法律智能 · 检索增强生成</div>
+          <h1>律智</h1>
+          <div class="hero-rule"></div>
+          <div class="hero-en">Legal Mind</div>
+          <p class="hero-tagline">一个问题，一条法条，一次追问</p>
+
+          <div class="hero-actions">
+            <button class="btn-primary" id="startBtn" type="button">开始咨询</button>
+            <button class="btn-ghost" type="button" data-focus="scopeSection">检索范围</button>
+            <button class="btn-ghost" type="button" data-focus="roleSection">访问身份</button>
+          </div>
+
+          <div class="hero-prompts">
+            <div class="prompts-label">试试这样问</div>
+            <div class="prompt-grid" id="promptGrid"></div>
+          </div>
+
+          <div class="hero-meta">
+            <span><b id="heroCorpus">—</b> 块可溯源语料</span>
+            <span>身份 · <b id="heroRole">—</b></span>
+            <span>范围 · <b id="heroScope">全部</b></span>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div class="composer-wrap">
+      <div class="composer">
+        <div class="scope-chip" id="scopeChip">
+          当前限定：<b id="scopeChipName"></b>
+          <button type="button" id="scopeChipClear">切回全部</button>
+        </div>
+        <form class="input-box" id="askForm">
+          <textarea id="questionInput" rows="1"
+            placeholder="描述你的法律问题，越具体越好。例如：公司未缴社保，员工能否据此解除合同并主张经济补偿？"
+            maxlength="2000" aria-label="输入法律问题"></textarea>
+          <div class="input-bar">
+            <div class="input-hint">
+              <span><kbd>Enter</kbd> 发送</span>
+              <span><kbd>Shift</kbd>+<kbd>Enter</kbd> 换行</span>
+              <span id="charCount">0 / 2000</span>
+            </div>
+            <button class="send" type="submit" id="sendBtn">
+              发起检索
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M2 8h11M9 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+        </form>
+        <p class="disclaimer">回答基于公开法律语料生成，不构成正式法律意见。</p>
+        <div class="hintbar">
+          <div class="hint-left">
+            <span><kbd>Enter</kbd> 发送</span>
+            <span><kbd>Shift</kbd>+<kbd>Enter</kbd> 换行</span>
+            <span><kbd>/</kbd> 聚焦输入</span>
+          </div>
+          <div class="hint-right">
+            <span><kbd>F</kbd> 全屏</span>
+            <span><kbd>Esc</kbd> 关闭面板</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const threadInner = $('threadInner');
+  const intro = $('intro');
+  const input = $('questionInput');
+  const form = $('askForm');
+  const sendBtn = $('sendBtn');
+  const charCount = $('charCount');
+  const statusDot = $('statusDot');
+  const statusText = $('statusText');
+  const consoleEl = $('console');
+  const backdrop = $('backdrop');
+  const fnMap = { scopeSection: 'scopeSection', roleSection: 'roleSection' };
+
+  function openConsole(sectionId) {
+    document.body.classList.add('console-open');
+    consoleEl.setAttribute('aria-hidden', 'false');
+    if (sectionId && fnMap[sectionId]) {
+      setTimeout(() => {
+        const el = $(sectionId);
+        if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }, 360);
+    }
+  }
+  function closeConsole() {
+    document.body.classList.remove('console-open');
+    consoleEl.setAttribute('aria-hidden', 'true');
+  }
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  }
+  function updateHeroMeta() {
+    const roleEl = $('heroRole');
+    const scopeEl = $('heroScope');
+    if (roleEl) roleEl.textContent = state.roleLabels[state.role] || state.role || '—';
+    if (scopeEl) scopeEl.textContent = state.domain ? (state.domainLabels[state.domain] || state.domain) : '全部';
+  }
+  $('consoleBtn')?.addEventListener('click', () => openConsole());
+  $('railClose')?.addEventListener('click', closeConsole);
+  backdrop?.addEventListener('click', closeConsole);
+  document.querySelectorAll('[data-focus]').forEach(btn => {
+    btn.addEventListener('click', () => openConsole(btn.dataset.focus));
+  });
+  $('startBtn')?.addEventListener('click', () => {
+    closeConsole();
+    input.focus();
+    document.querySelector('.composer')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+  $('fsBtn')?.addEventListener('click', toggleFullscreen);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeConsole();
+      if (document.fullscreenElement) document.exitFullscreen?.();
+    }
+    if (e.key === '/' && document.activeElement !== input) {
+      e.preventDefault();
+      input.focus();
+    }
+    if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && document.activeElement !== input) {
+      toggleFullscreen();
+    }
+  });
+
+
+  const state = {
+    sessionId: localStorage.getItem('lm_session') || null,
+    domain: '',
+    role: localStorage.getItem('lm_role') || 'partner',
+    roleLabels: {},
+    roleLevels: {},
+    busy: false,
+    domainLabels: {},
+  };
+
+  // ───────── 初始化 ─────────
+  async function boot() {
+    await Promise.all([loadMeta(), checkHealth()]);
+    if (!state.sessionId) {
+      try {
+        const r = await fetch('/api/session', { method: 'POST' });
+        state.sessionId = (await r.json()).session_id;
+        localStorage.setItem('lm_session', state.sessionId);
+      } catch (e) { /* 忽略，后端会兜底生成 */ }
+    }
+  }
+
+  async function loadMeta() {
+    try {
+      const meta = await (await fetch('/api/meta')).json();
+      state.domainLabels = Object.fromEntries(meta.domains.map(d => [d.key, d.label]));
+      renderScopes(meta.domains);
+      renderRoles(meta.roles || []);
+      // ?role=public 便于演示/分享时直接指定身份
+      const params = new URLSearchParams(location.search);
+      const presetRole = params.get('role');
+      if (presetRole && state.roleLabels[presetRole]) setRole(presetRole);
+      const presetDomain = params.get('domain');
+      if (presetDomain && state.domainLabels[presetDomain]) {
+        setDomain(presetDomain, state.domainLabels[presetDomain]);
+      }
+      renderPrompts(meta.examples || []);
+    } catch (e) {
+      console.warn('meta 加载失败', e);
+    }
+  }
+
+  async function checkHealth() {
+    try {
+      const r = await fetch('/health');
+      const data = await r.json();
+      setStatus(true, `${data.device === 'cuda' ? 'GPU' : 'CPU'} 就绪`);
+      const c = data.collections || {};
+      $('statLaw').textContent = fmt(c.legal_law);
+      $('statCase').textContent = fmt(c.legal_case);
+      $('statContract').textContent = fmt(c.legal_contract);
+      $('statFaq').textContent = fmt(c.legal_faq);
+      const total = Object.values(c).reduce((sum, n) => sum + (Number(n) || 0), 0);
+      const heroCorpus = $('heroCorpus');
+      if (heroCorpus) heroCorpus.textContent = total ? total.toLocaleString('zh-CN') : '—';
+    } catch (e) {
+      setStatus(false, '服务未连接');
+    }
+  }
+
+  const fmt = (n) => (n === undefined || n === null) ? '—' : Number(n).toLocaleString('zh-CN');
+
+  function setStatus(ok, text) {
+    statusDot.toggleAttribute('data-off', !ok);
+    statusText.textContent = text;
+  }
+
+  // ───────── 检索范围 ─────────
+  function renderScopes(domains) {
+    const list = $('scopeList');
+    domains.forEach(d => {
+      const btn = document.createElement('button');
+      btn.className = 'scope';
+      btn.type = 'button';
+      btn.dataset.domain = d.key;
+      btn.setAttribute('aria-pressed', 'false');
+      btn.innerHTML = `<span class="scope-dot"></span>
+        <div><strong>${d.label}</strong><span>${d.desc}</span></div>`;
+      btn.addEventListener('click', () => setDomain(d.key, d.label));
+      list.appendChild(btn);
+    });
+    list.querySelector('[data-domain=""]').addEventListener('click', () => setDomain('', '全部范围'));
+    updateHeroMeta();
+  }
+
+  function setDomain(key, label) {
+    state.domain = key;
+    document.querySelectorAll('.scope').forEach(b => {
+      b.setAttribute('aria-pressed', String(b.dataset.domain === key));
+    });
+    $('scopeLabel').textContent = key ? `${label} · 单库检索` : '全部范围 · 四库联合检索';
+    const chip = $('scopeChip');
+    chip.toggleAttribute('data-on', !!key);
+    $('scopeChipName').textContent = label;
+    updateHeroMeta();
+    closeConsole();
+    input.focus();
+  }
+
+  $('scopeChipClear').addEventListener('click', () => setDomain('', '全部范围'));
+
+  // ───────── 访问身份（行级权限） ─────────
+  function renderRoles(roles) {
+    const list = $('roleList');
+    if (!roles.length) return;
+    state.roleLabels = Object.fromEntries(roles.map(r => [r.key, r.label]));
+    state.roleLevels = Object.fromEntries(roles.map(r => [r.key, r.levels || []]));
+    if (!state.roleLabels[state.role]) state.role = Object.keys(state.roleLabels)[0] || 'public';
+
+    roles.forEach(r => {
+      const btn = document.createElement('button');
+      btn.className = 'scope';
+      btn.type = 'button';
+      btn.dataset.role = r.key;
+      btn.setAttribute('aria-pressed', String(r.key === state.role));
+      btn.innerHTML = `<span class="scope-dot"></span>
+        <div><strong>${r.label}</strong><span>可见：${(r.levels || []).join(' / ')}</span></div>`;
+      btn.addEventListener('click', () => setRole(r.key));
+      list.appendChild(btn);
+    });
+    updateRoleNote();
+    updateHeroMeta();
+  }
+
+  function setRole(key) {
+    state.role = key;
+    localStorage.setItem('lm_role', key);
+    document.querySelectorAll('#roleList .scope').forEach(b => {
+      b.setAttribute('aria-pressed', String(b.dataset.role === key));
+    });
+    updateRoleNote();
+    updateHeroMeta();
+    closeConsole();
+  }
+
+  function updateRoleNote() {
+    const levels = state.roleLevels[state.role] || [];
+    const allLevels = [...new Set(Object.values(state.roleLevels).flat())];
+    const hidden = allLevels.filter(lv => !levels.includes(lv));
+    $('roleNote').textContent = hidden.length
+      ? `检索时按 access_level 过滤，当前看不到 ${hidden.join(' / ')} 级文档。`
+      : '当前身份可见全部密级文档。';
+  }
+
+  // ───────── 示例问题 ─────────
+  function renderPrompts(examples) {
+    const grid = $('promptGrid');
+    const tags = ['法条', '劳动', '借贷', '婚姻', '合同'];
+    examples.slice(0, 4).forEach((q, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'prompt-card';
+      btn.type = 'button';
+      btn.innerHTML = `<span>${tags[i] || '示例'}</span><strong>${q}</strong>`;
+      btn.addEventListener('click', () => submit(q));
+      grid.appendChild(btn);
+    });
+  }
+
+  // ───────── 输入 ─────────
+  input.addEventListener('input', () => {
+    charCount.textContent = `${input.value.length} / 2000`;
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 180) + 'px';
+  });
+
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      form.requestSubmit();
+    }
+  });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    submit(input.value);
+  });
+
+  function submit(text) {
+    const question = (text || '').trim();
+    if (!question || state.busy) return;
+    input.value = '';
+    input.style.height = 'auto';
+    charCount.textContent = '0 / 2000';
+    ask(question);
+  }
+
+  // ───────── 提问 ─────────
+  async function ask(question) {
+    if (intro && intro.parentNode) intro.remove();
+    state.busy = true;
+    sendBtn.disabled = true;
+
+    const turn = document.createElement('article');
+    turn.className = 'turn';
+    turn.innerHTML = `
+      <div class="turn-head">
+        <span class="who">你</span><span class="rule"></span>
+      </div>
+      <div class="turn-q"></div>
+      <div class="turn-a"><span class="caret"></span></div>
+      <div class="cites" hidden>
+        <div class="cites-head"><span>引用来源</span><button type="button" data-toggle>收起</button></div>
+        <div class="cite-list"></div>
+      </div>
+      <div class="trace" hidden></div>`;
+    turn.querySelector('.turn-q').textContent = question;
+    threadInner.appendChild(turn);
+    scrollToEnd();
+
+    const answerEl = turn.querySelector('.turn-a');
+    const citesEl = turn.querySelector('.cites');
+    const citeList = turn.querySelector('.cite-list');
+    const traceEl = turn.querySelector('.trace');
+    let answerText = '';
+    let cites = [];
+    let traceInfo = null;
+
+    try {
+      const url = new URL('/api/ask/stream', location.origin);
+      url.searchParams.set('question', question);
+      if (state.sessionId) url.searchParams.set('session_id', state.sessionId);
+      if (state.domain) url.searchParams.set('domain', state.domain);
+      url.searchParams.set('role', state.role);
+
+      const resp = await fetch(url, { headers: { Accept: 'text/event-stream' } });
+      if (!resp.ok || !resp.body) throw new Error('流式接口不可用');
+
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const frames = buffer.split('\n\n');
+        buffer = frames.pop() || '';
+        for (const frame of frames) {
+          const line = frame.split('\n').find(l => l.startsWith('data: '));
+          if (!line) continue;
+          handleEvent(JSON.parse(line.slice(6)));
+        }
+      }
+    } catch (err) {
+      // SSE 不可用时回落到非流式接口
+      try {
+        const r = await fetch('/api/ask', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ question, session_id: state.sessionId, role: state.role, domain: state.domain || null }),
+        });
+        const data = await r.json();
+        answerText = data.answer || '';
+        renderAnswer();
+        cites = data.citations || [];
+        traceInfo = data;
+        renderCites();
+        renderTrace();
+      } catch (e2) {
+        answerText = '请求失败，请确认后端服务已启动。';
+        renderAnswer();
+      }
+    } finally {
+      state.busy = false;
+      sendBtn.disabled = false;
+      input.focus();
+      scrollToEnd();
+    }
+
+    function handleEvent(evt) {
+      if (evt.type === 'meta') {
+        if (evt.session_id) {
+          state.sessionId = evt.session_id;
+          localStorage.setItem('lm_session', evt.session_id);
+        }
+        traceInfo = { ...(traceInfo || {}), ...evt };
+      } else if (evt.type === 'token') {
+        answerText += evt.content;
+        renderAnswer();
+      } else if (evt.type === 'citation') {
+        cites.push(evt.data);
+        renderCites();
+      } else if (evt.type === 'done') {
+        traceInfo = { ...(traceInfo || {}), ...evt };
+        renderTrace();
+        // 生成结束后移除闪烁光标（否则会一直留在正文末尾）
+        const caret = answerEl.querySelector('.caret');
+        if (caret) caret.remove();
+        scrollToEnd();
+      } else if (evt.type === 'error') {
+        answerText += `\n\n（出错：${evt.message}）`;
+        renderAnswer();
+      }
+    }
+
+    function renderAnswer() {
+      const caret = '<span class="caret"></span>';
+      answerEl.innerHTML = mdToHtml(answerText) + caret;
+      scrollToEnd();
+    }
+
+    function renderCites() {
+      if (!cites.length) { citesEl.hidden = true; return; }
+      citesEl.hidden = false;
+      citeList.innerHTML = cites.map((c, i) => {
+        const meta = [c.article_no, c.case_no, c.effective_date].filter(Boolean).join(' · ');
+        return `<div class="cite">
+          <span class="cite-n">${String(i + 1).padStart(2, '0')}</span>
+          <div class="cite-body">
+            <div class="cite-title"><b>${escapeHtml(c.title || '未命名文档')}</b>${meta ? ' · ' + escapeHtml(meta) : ''}</div>
+            <div class="cite-snip">${escapeHtml(c.snippet || '')}</div>
+          </div>
+          <span class="cite-tag">${escapeHtml(c.domain || '')}</span>
+        </div>`;
+      }).join('');
+      const toggle = citesEl.querySelector('[data-toggle]');
+      toggle.onclick = () => {
+        const hidden = citeList.style.display === 'none';
+        citeList.style.display = hidden ? '' : 'none';
+        toggle.textContent = hidden ? '收起' : '展开';
+      };
+    }
+
+    function renderTrace() {
+      if (!traceInfo) return;
+      const parts = [];
+      if (traceInfo.source) {
+        const map = { rag: 'RAG 生成', cache: '缓存命中', faq: 'FAQ 精确匹配', greeting: '问候拦截' };
+        const cls = traceInfo.cached ? 'jade' : 'seal';
+        parts.push(`<span class="badge ${cls}">${map[traceInfo.source] || traceInfo.source}</span>`);      }
+      if (traceInfo.intent) parts.push(`<span>意图 <i>${escapeHtml(traceInfo.intent)}</i></span>`);
+      if (traceInfo.strategy) parts.push(`<span>策略 <i>${escapeHtml(strategyLabel(traceInfo.strategy))}</i></span>`);
+      if (traceInfo.role) {
+        const label = state.roleLabels[traceInfo.role] || traceInfo.role;
+        const lv = (traceInfo.visible_levels || state.roleLevels[traceInfo.role] || []).join('/');
+        parts.push(`<span>身份 <i>${escapeHtml(label)}${lv ? ' · ' + escapeHtml(lv) : ''}</i></span>`);
+      }
+      if (traceInfo.retrieval_ms) parts.push(`<span>检索 <i>${traceInfo.retrieval_ms}ms</i></span>`);
+      if (traceInfo.latency_ms) parts.push(`<span>总耗时 <i>${traceInfo.latency_ms}ms</i></span>`);
+      if (!parts.length) return;
+      traceEl.hidden = false;
+      traceEl.innerHTML = parts.join('');
+    }
+  }
+
+  const STRATEGY = { direct: '直接检索', hyde: 'HyDE 假设检索', subquery: '子查询拆分', backtrack: '问题回溯' };
+  const strategyLabel = (s) => STRATEGY[s] || s;
+
+  // ───────── 工具 ─────────
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  }
+
+  function mdToHtml(text) {
+    if (!text) return '';
+    const lines = escapeHtml(text).split('\n');
+    const out = [];
+    let list = null;
+    for (const raw of lines) {
+      const line = raw.trimEnd();
+      if (!line.trim()) { if (list) { out.push(`</${list}>`); list = null; } continue; }
+      const ol = line.match(/^\s*(\d+)[.、)]\s+(.*)$/);
+      const ul = line.match(/^\s*[-*·]\s+(.*)$/);
+      if (ol) {
+        if (list !== 'ol') { if (list) out.push(`</${list}>`); out.push('<ol>'); list = 'ol'; }
+        out.push(`<li>${inline(ol[2])}</li>`);
+      } else if (ul) {
+        if (list !== 'ul') { if (list) out.push(`</${list}>`); out.push('<ul>'); list = 'ul'; }
+        out.push(`<li>${inline(ul[1])}</li>`);
+      } else {
+        if (list) { out.push(`</${list}>`); list = null; }
+        out.push(`<p>${inline(line)}</p>`);
+      }
+    }
+    if (list) out.push(`</${list}>`);
+    return out.join('');
+  }
+
+  function inline(s) {
+    return s
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/`([^`]+)`/g, '<code>$1</code>')
+      .replace(/《([^》]+)》/g, '<strong>《$1》</strong>');
+  }
+
+  function scrollToEnd() {
+    const thread = $('thread');
+    thread.scrollTop = thread.scrollHeight;
+  }
+
+  boot();
+
+  // 支持 ?panel=1 直接打开检索控制台（演示/截图）
+  if (new URLSearchParams(location.search).get('panel')) {
+    setTimeout(() => openConsole(), 500);
+  }
+
+  // 支持 ?q=问题内容 直接提问（便于分享与演示）
+  const preset = new URLSearchParams(location.search).get('q');
+  if (preset) {
+    setTimeout(() => submit(preset), 300);
+  }
+})();
+</script>
+</body>
+</html>
